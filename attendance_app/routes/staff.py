@@ -131,8 +131,12 @@ def _render_manual_checkin(selected_date, activity, s1, s2, s3, s4):
 
     # ── Name List ──
     st.subheader("🔍 Find by Name")
-    participants = st.session_state.get('participants', [])
-    active_participants = [p for p in participants if p.get('active', True)]
+    
+    # 🔥 FIX: Fetch participants directly from DB instead of session state
+    try:
+        active_participants = supabase.table('participants').select("*").eq('active', True).execute().data
+    except:
+        active_participants = []
 
     # Get today's attendees for sorting
     try:

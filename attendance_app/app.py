@@ -2,11 +2,7 @@ import streamlit as st
 import config
 from datetime import datetime, timezone, timedelta
 import config
-st.write("🔍 SUPABASE_URL:", repr(config.SUPABASE_URL))
-st.write("🔍 SUPABASE_KEY:", "present" if config.SUPABASE_KEY else "MISSING")
-st.write("🔍 DB_CONNECTED:", config.DB_CONNECTED)
-st.write("🔍 supabase object:", type(config.supabase).__name__ if config.supabase else "None")
-st.stop()  # ← remove this after debugging
+
 # 1. Page config MUST be first
 st.set_page_config(page_title="WZ6 Attendance", page_icon="logo.png", layout="wide", initial_sidebar_state="collapsed")
 
@@ -51,7 +47,7 @@ if _st_token and not st.session_state.is_authenticated:
 # ─── ROUTING ───
 
 # A. Token-based Routes (No login required)
-if mode in ["auto", "checkin", "rsvp"] or params.get("path") == "resident_qr":
+if mode in ["auto", "checkin", "rsvp", "resident_qr"]:
     from routes.self_checkin import route_self_checkin
     route_self_checkin(mode, params)
     st.stop()
@@ -79,8 +75,10 @@ if st.session_state.is_authenticated:
 
     # Navigation
     role = st.session_state.user_role
-    nav_options = ["🎟️ Manual Check-In", "📅 Sessions & RSVP", "👤 Face Enrollment", "🔗 Volunteer Links"]
+    nav_options = ["🎟️ Manual Check-In", "👤 Face Enrollment", "🔗 Volunteer Links"]
+    
     if role == "admin":
+        nav_options.append("🛠️ Manage Data")
         nav_options.append("🔐 Access Control")
     
     page = st.radio("Navigate", nav_options, horizontal=True, label_visibility="collapsed")
@@ -88,15 +86,19 @@ if st.session_state.is_authenticated:
     if page == "🎟️ Manual Check-In":
         from routes.staff import show_staff_checkin
         show_staff_checkin()
-    elif page == "📅 Sessions & RSVP":
-        from routes.admin_sessions import show_sessions
-        show_sessions()
     elif page == "👤 Face Enrollment":
         from routes.admin_face_enroll import show_face_enrollment
         show_face_enrollment()
     elif page == "🔗 Volunteer Links":
         from routes.admin_tokens import show_volunteer_access
         show_volunteer_access()
+    elif page == "🛠️ Manage Data":
+        from routes.admin_manage import show_manage
+        show_manage()
+    elif page == "🔐 Access Control":
+        from routes.admin_access import show_access_control
+        show_access_control()
+        
     st.stop()
 
 # C. Login Screen

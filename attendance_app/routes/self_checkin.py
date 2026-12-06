@@ -505,7 +505,7 @@ def _display_resident_qr_card(resident):
 
     clean_phone = clean_phone_number(resident.get("contact"))
     wa_phone = f"65{clean_phone}" if clean_phone else ""
-    wa_text = urllib.parse.quote(f"Here is my QR code for Woodlands Zone 6: {APP_URL}/resident_qr?phone={clean_phone}")
+    wa_text = urllib.parse.quote(f"Here is my QR code for Woodlands Zone 6: {APP_URL}/?mode=resident_qr&phone={clean_phone}")
     whatsapp_link = f"https://wa.me/{wa_phone}?text={wa_text}" if wa_phone else "#"
 
     card_html = f"""
