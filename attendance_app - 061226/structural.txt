@@ -1,0 +1,37 @@
+attendance_app/
+├── app.py                        # ~200 lines: route by ?mode, lazy-import
+├── config.py                     # trimmed
+├── requirements.txt              # no tensorflow/deepface
+├── packages.txt
+├── .python-version               # 3.11.9
+├── .streamlit/secrets.toml
+├── logo.png
+│
+├── services/
+│   ├── __init__.py
+│   ├── attendance_service.py     # ← KEEP (add targeted cache bust)
+│   ├── face_service.py           # ← KEEP
+│   ├── registration_service.py   # ← KEEP
+│   └── analytics_service.py      # ← TRIM
+│
+├── utils/
+│   ├── __init__.py
+│   ├── utils.py                  # ← TRIM (no garden)
+│   ├── qr_scanner.py             # ← KEEP
+│   ├── qr_scanner_auto.py        # ← KEEP
+│   └── qr_scanner_auto_ui/
+│       └── index.html            # ← KEEP
+│
+├── routes/                       # NEW — replaces pages/
+│   ├── __init__.py
+│   ├── self_checkin.py           # from resident_qr.py
+│   ├── volunteer.py              # from volunteer_portal.py
+│   ├── staff.py                  # from checkin.py + face_checkin.py
+│   ├── admin_sessions.py         # from sessions.py
+│   ├── admin_face_enroll.py      # from face_enrollment.py
+│   ├── admin_tokens.py           # from volunteer_access.py
+│   └── admin_register.py         # from volunteer.py
+│
+└── shared/
+    ├── __init__.py
+    └── auth.py                   # password + session token helpers
