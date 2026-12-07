@@ -1,7 +1,7 @@
 import streamlit as st
 import config
 from datetime import datetime, timezone, timedelta
-import config
+import extra_streamlit_components as stx
 
 # 1. Page config MUST be first
 st.set_page_config(page_title="WZ6 Attendance", page_icon="logo.png", layout="wide", initial_sidebar_state="collapsed")
@@ -31,18 +31,32 @@ if not config.DB_CONNECTED and mode not in ACTIVE_MODES:
     html("<script>setTimeout(function(){window.parent.location.reload();},6000);</script>", height=0)
     st.stop()
 
-# 4. Init Session State
+# 4. Init Session State & Cookie Manager
 if 'is_authenticated' not in st.session_state:
     st.session_state.is_authenticated = False
     st.session_state.user_role = None
 
-# ─── PERSISTENT LOGIN RESTORE ───
+cookie_manager = stx.CookieManager(key="auth_cookies")
+
+# ─── PERSISTENT LOGIN RESTORE (URL param or Cookie) ───
 _st_token = params.get("st")
+if not _st_token:
+    # If not in URL, check the browser cookie
+    _st_token = cookie_manager.get(cookie="wz6_auth_token")
+
 if _st_token and not st.session_state.is_authenticated:
     _role = config.read_session_token(_st_token)
     if _role:
         st.session_state.is_authenticated = True
         st.session_state.user_role = _role
+        
+        # Save it to the cookie securely (expires in 12 hours)
+        cookie_manager.set("wz6_auth_token", _st_token, max_age=12 * 3600)
+        
+        # Clean up the URL if the token was there
+        if "st" in st.query_params:
+            del st.query_params["st"]
+        st.rerun()
 
 # ─── ROUTING ───
 
@@ -69,7 +83,11 @@ if st.session_state.is_authenticated:
     with c1: st.title("🏘️ Zone 6 Attendance Hub")
     with c2:
         if st.button("Logout", use_container_width=True):
+            # 🔥 DELETE THE COOKIE ON LOGOUT
+            cookie_manager.delete("wz6_auth_token")
+            
             st.session_state.is_authenticated = False
+            st.session_state.user_role = None
             st.query_params.clear()
             st.rerun()
 
@@ -105,6 +123,7 @@ if st.session_state.is_authenticated:
 st.title("🏘️ Zone 6 Admin Login")
 st.caption("Enter your password to access attendance tools.")
 pwd = st.text_input("Password", type="password")
+
 if st.button("Login", type="primary"):
     if pwd == config.ADMIN_PASSWORD:
         st.session_state.is_authenticated = True
@@ -119,5 +138,7 @@ if st.button("Login", type="primary"):
         st.error("Invalid password")
 
     if st.session_state.is_authenticated:
-        st.query_params["st"] = config.make_session_token(st.session_state.user_role)
+        # 🔥 GENERATE TOKEN AND SAVE TO COOKIE
+        token = config.make_session_token(st.session_state.user_role)
+        cookie_manager.set("wz6_auth_token", token, max_age=12 * 3600)
         st.rerun()
