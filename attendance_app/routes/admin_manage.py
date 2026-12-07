@@ -248,8 +248,8 @@ def show_manage():
                         
                         # 🔥 FIX: Unique keys for every activity ID
                         new_lbl = col1.text_input(f"Label {i}", value=lbl or "", key=f"lbl_{i}_{act_data['id']}", placeholder="e.g., Session 1")
-                        new_start = col2.text_input(f"Start Time {i} (HH:MM)", value=str(start_str)[:5] if start_str else "", key=f"st_{i}_{act_data['id']}", placeholder="19:00")
-                        new_end = col3.text_input(f"End Time {i} (HH:MM)", value=str(end_str)[:5] if end_str else "", key=f"et_{i}_{act_data['id']}", placeholder="20:00")
+                        new_start = col2.text_input(f"Start Time {i}", value=str(start_str)[:5] if start_str else "", key=f"st_{i}_{act_data['id']}", placeholder="HH:MM")
+                        new_end = col3.text_input(f"End Time {i}", value=str(end_str)[:5] if end_str else "", key=f"et_{i}_{act_data['id']}", placeholder="HH:MM")
                         
                         updates[f'session_{i}_label'] = new_lbl.strip() if new_lbl.strip() else None
                         
