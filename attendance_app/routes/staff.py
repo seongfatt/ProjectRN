@@ -132,7 +132,7 @@ def _render_manual_checkin(selected_date, activity, s1, s2, s3, s4):
     # ── Name List ──
     st.subheader("🔍 Find by Name")
     
-    # 🔥 FIX: Fetch participants directly from DB instead of session state
+    # Fetch participants directly from DB
     try:
         active_participants = supabase.table('participants').select("*").eq('active', True).execute().data
     except:
@@ -142,28 +142,53 @@ def _render_manual_checkin(selected_date, activity, s1, s2, s3, s4):
     try:
         att_data = supabase.table('attendance').select('participant_id').eq('source', activity).eq('date', str(selected_date)).execute().data
         attendees_today = {rec['participant_id'] for rec in att_data}
-    except: attendees_today = set()
+    except: 
+        attendees_today = set()
 
     # Default sort: regulars first, then alphabetically
     active_participants.sort(key=lambda p: (p['id'] not in attendees_today, p['name'].lower()))
 
     name_search = st.text_input("Type name to search...", key="checkin_name_search")
-    if name_search:
-        active_participants = [p for p in active_participants if name_search.lower() in p['name'].lower()]
-    else:
-        active_participants = active_participants[:30] # Limit to top 30 to keep it fast
-
-    st.caption(f"Showing {len(active_participants)} participant(s)")
     
-    if active_participants:
+    import math
+    
+    if name_search:
+        # If searching, filter the list and disable pagination
+        filtered_participants = [p for p in active_participants if name_search.lower() in p['name'].lower()]
+        paginated_participants = filtered_participants
+        total_pages = 1
+        current_page = 0
+    else:
+        # If not searching, enable pagination
+        items_per_page = 30
+        total_pages = math.ceil(len(active_participants) / items_per_page)
+        if total_pages == 0: total_pages = 1
+        
+        # Initialize page state
+        if 'staff_page' not in st.session_state:
+            st.session_state.staff_page = 0
+            
+        # Ensure page doesn't exceed total pages (e.g. if someone deactivates a participant)
+        if st.session_state.staff_page >= total_pages:
+            st.session_state.staff_page = total_pages - 1
+            
+        current_page = st.session_state.staff_page
+        start_idx = current_page * items_per_page
+        end_idx = start_idx + items_per_page
+        paginated_participants = active_participants[start_idx:end_idx]
+
+    st.caption(f"Showing {len(paginated_participants)} participant(s)")
+    
+    if paginated_participants:
         cols = st.columns(3)
-        for i, p in enumerate(active_participants):
+        for i, p in enumerate(paginated_participants):
             with cols[i % 3]:
                 # Quick check if they are already in
                 try:
                     rec = supabase.table('attendance').select("*").eq('participant_id', p['id']).eq('date', str(selected_date)).eq('source', activity).execute().data
                     is_in = bool(rec)
-                except: is_in = False
+                except: 
+                    is_in = False
                 
                 badge = "⭐ Regular" if p['id'] in attendees_today else "🆕 New"
                 
@@ -179,8 +204,25 @@ def _render_manual_checkin(selected_date, activity, s1, s2, s3, s4):
                 else:
                     if st.button("Check In", key=f"btn_{p['id']}", type="primary", use_container_width=True):
                         success, message, _ = AttendanceService.process_checkin(p['id'], selected_date, activity, s1, s2, s3, s4, checkin_method="manual")
-                        if success: st.rerun()
-                        else: st.error(message)
+                        if success: 
+                            st.rerun()
+                        else: 
+                            st.error(message)
+
+        # ── Pagination Controls ──
+        if not name_search and total_pages > 1:
+            st.divider()
+            c1, c2, c3 = st.columns([1, 2, 1])
+            with c1:
+                if st.button("⬅️ Previous", use_container_width=True, disabled=(current_page == 0)):
+                    st.session_state.staff_page -= 1
+                    st.rerun()
+            with c2:
+                st.markdown(f"<div style='text-align: center; padding-top: 10px; font-weight: bold;'>Page {current_page + 1} of {total_pages}</div>", unsafe_allow_html=True)
+            with c3:
+                if st.button("Next ➡️", use_container_width=True, disabled=(current_page >= total_pages - 1)):
+                    st.session_state.staff_page += 1
+                    st.rerun()
 
 # ==========================================
 # FACE RECOGNITION CHECK-IN
