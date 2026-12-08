@@ -80,8 +80,19 @@ elif mode == "register":
 if st.session_state.is_authenticated:
     # Top Bar
     c1, c2 = st.columns([4, 1])
-    with c1: st.title("🏘️ Zone 6 Attendance Hub")
+    with c1:
+        # Create nested columns to put the logo and title side-by-side
+        col_logo, col_title = st.columns([1, 12], vertical_alignment="center")
+        with col_logo:
+            try: 
+                st.image("logo.png", width=60)
+            except: 
+                st.markdown("<h1 style='margin:0;'>🏘️</h1>", unsafe_allow_html=True)
+        with col_title:
+            st.title("Zone 6 Attendance Hub")
+            
     with c2:
+        st.write("") # Small spacer to push the button down slightly
         if st.button("Logout", use_container_width=True):
             # 🔥 DELETE THE COOKIE ON LOGOUT
             cookie_manager.delete("wz6_auth_token")
@@ -91,8 +102,9 @@ if st.session_state.is_authenticated:
             st.query_params.clear()
             st.rerun()
 
-        # Navigation
+    # Navigation
     role = st.session_state.user_role
+    
     nav_options = ["🎟️ Manual Check-In", "👤 Face Enrollment", "🔗 Volunteer Links", "📊 Reports & History"]
     
     if role == "admin":
