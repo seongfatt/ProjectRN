@@ -79,10 +79,10 @@ elif mode == "register":
 # B. Authenticated Routes
 if st.session_state.is_authenticated:
     # Top Bar
-    c1, c2 = st.columns([4, 1])
+    c1, c2 = st.columns([5, 1])
     with c1:
         # Create nested columns to put the logo and title side-by-side
-        col_logo, col_title = st.columns([1, 12])
+        col_logo, col_title = st.columns([1, 15])
         with col_logo:
             st.write("") # Small spacer to push the image down slightly
             try: 
@@ -90,7 +90,7 @@ if st.session_state.is_authenticated:
             except: 
                 st.markdown("<h1 style='margin:0;'>🏘️</h1>", unsafe_allow_html=True)
         with col_title:
-            st.title("Zone 6 Attendance Hub")
+            st.title("Woodlands Zone 6 Attendance Hub")
             
     with c2:
         st.write("") # Small spacer to push the button down slightly
