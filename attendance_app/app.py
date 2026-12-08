@@ -91,9 +91,9 @@ if st.session_state.is_authenticated:
             st.query_params.clear()
             st.rerun()
 
-    # Navigation
+        # Navigation
     role = st.session_state.user_role
-    nav_options = ["🎟️ Manual Check-In", "👤 Face Enrollment", "🔗 Volunteer Links"]
+    nav_options = ["🎟️ Manual Check-In", "👤 Face Enrollment", "🔗 Volunteer Links", "📊 Reports & History"]
     
     if role == "admin":
         nav_options.append("🛠️ Manage Data")
@@ -110,6 +110,9 @@ if st.session_state.is_authenticated:
     elif page == "🔗 Volunteer Links":
         from routes.admin_tokens import show_volunteer_access
         show_volunteer_access()
+    elif page == "📊 Reports & History":
+        from routes.admin_reports import show_reports
+        show_reports()
     elif page == "🛠️ Manage Data":
         from routes.admin_manage import show_manage
         show_manage()
@@ -120,9 +123,22 @@ if st.session_state.is_authenticated:
     st.stop()
 
 # C. Login Screen
-st.title("🏘️ Zone 6 Admin Login")
+
+# ─── Professional Header with Logo ───
+col1, col2 = st.columns([1, 10])
+with col1:
+    try: 
+        st.image("logo.png", width=80)
+    except: 
+        st.markdown("🏘️")
+with col2:
+    st.title("Woodlands Zone 6")
+
+st.subheader("Admin Login")
 st.caption("Enter your password to access attendance tools.")
-pwd = st.text_input("Password", type="password")
+
+# ─── Login Logic ───
+pwd = st.text_input("Password", type="password", label_visibility="collapsed", placeholder="Enter Admin Password")
 
 if st.button("Login", type="primary"):
     if pwd == config.ADMIN_PASSWORD:
