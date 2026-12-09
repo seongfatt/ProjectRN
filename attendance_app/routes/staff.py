@@ -253,7 +253,7 @@ def _render_face_checkin(selected_date, activity, s1, s2, s3, s4):
     elif uploaded_file: image_bytes = uploaded_file.getvalue()
 
     if image_bytes:
-        st.image(Image.open(io.BytesIO(image_bytes)), caption="📷 Selected Photo", use_container_width=True)
+        st.image(Image.open(io.BytesIO(image_bytes)), caption="📷 Selected Photo", use_column_width=True)
 
     detect_clicked = st.button("🔍 Detect & Check In Residents", type="primary", use_container_width=True)
 
@@ -285,7 +285,7 @@ def _render_face_checkin(selected_date, activity, s1, s2, s3, s4):
         
         annotated_bytes = st.session_state.get('face_annotated_bytes')
         if annotated_bytes:
-            st.image(annotated_bytes, caption="📸 Annotated Photo (Green = Recognized, Red = Unknown)", use_container_width=True)
+            st.image(annotated_bytes, caption="📸 Annotated Photo (Green = Recognized, Red = Unknown)", use_column_width=True)
 
         # Results Table
         rows = []
