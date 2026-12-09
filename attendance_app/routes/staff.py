@@ -287,6 +287,65 @@ def _render_face_checkin(selected_date, activity, s1, s2, s3, s4):
         if annotated_bytes:
             st.image(annotated_bytes, caption="📸 Annotated Photo (Green = Recognized, Red = Unknown)", use_column_width=True)
 
+        # 🔥 Build an interactive DataFrame
+        data = []
+        for match in results_state['matches']:
+            if match:
+                data.append({
+                    "Select": True,  # Default to checked
+                    "id": match["id"],
+                    "status": "✅ Recognized",
+                    "name": match["name"],
+                    "confidence": f"{match['confidence']:.0%}"
+                })
+            else:
+                data.append({
+                    "Select": False, # Unknown faces cannot be checked
+                    "id": None,
+                    "status": "❌ Unknown",
+                    "name": "Not recognized",
+                    "confidence": "-"
+                })
+                
+        df = pd.DataFrame(data)
+        
+        # 🔥 Render the interactive table
+        st.write("**Review the matches below.** Uncheck anyone who was incorrectly matched:")
+        edited_df = st.data_editor(
+            df,
+            column_config={
+                "Select": st.column_config.CheckboxColumn("Check In?", default=True, width="small"),
+                "id": None, # Hide the raw ID
+                "status": st.column_config.TextColumn("Status", disabled=True, width="small"),
+                "name": st.column_config.TextColumn("Name", disabled=True),
+                "confidence": st.column_config.TextColumn("Confidence", disabled=True, width="small"),
+            },
+            hide_index=True,
+            use_container_width=True,
+            key="face_editor"
+        )
+
+        recognized_count = results_state['recognized_count']
+        already_done = st.session_state.get('face_checked_in', False)
+
+        if recognized_count > 0:
+            if not already_done:
+                # Filter only the rows the user left checked
+                selected_rows = edited_df[edited_df["Select"] == True]
+                
+                if len(selected_rows) > 0:
+                    if st.button(f"✅ Check In {len(selected_rows)} Selected Resident(s)", type="primary", use_container_width=True):
+                        with st.spinner("Processing check-ins..."):
+                            # Convert DataFrame rows back to a list of dicts for the batch processor
+                            matches_to_check = [{"id": row["id"], "name": row["name"]} for _, row in selected_rows.iterrows() if row["id"]]
+                            _batch_checkin(matches_to_check, activity, selected_date, s1, s2, s3, s4)
+                        st.session_state['face_checked_in'] = True
+                        st.rerun()
+                else:
+                    st.warning("⚠️ You have unchecked all residents. No one will be checked in.")
+            else:
+                st.success("✅ Check-in complete for all selected residents.")
+
         # Results Table
         rows = []
         for match in results_state['matches']:
