@@ -336,15 +336,31 @@ def _render_face_checkin(selected_date, activity, s1, s2, s3, s4):
                 if len(selected_rows) > 0:
                     if st.button(f"✅ Check In {len(selected_rows)} Selected Resident(s)", type="primary", use_container_width=True):
                         with st.spinner("Processing check-ins..."):
-                            # Convert DataFrame rows back to a list of dicts for the batch processor
                             matches_to_check = [{"id": row["id"], "name": row["name"]} for _, row in selected_rows.iterrows() if row["id"]]
-                            _batch_checkin(matches_to_check, activity, selected_date, s1, s2, s3, s4)
+                            # Get the results back
+                            successes, errors = _batch_checkin(matches_to_check, activity, selected_date, s1, s2, s3, s4)
+                            
+                            # Save results to session state so they survive the rerun
+                            st.session_state['face_checkin_results'] = {
+                                'successes': successes,
+                                'errors': errors
+                            }
                         st.session_state['face_checked_in'] = True
                         st.rerun()
                 else:
                     st.warning("⚠️ You have unchecked all residents. No one will be checked in.")
             else:
-                st.success("✅ Check-in complete for all selected residents.")
+                # 🔥 Display the saved results after the rerun
+                if st.session_state.get('face_checkin_results'):
+                    res = st.session_state['face_checkin_results']
+                    if res['successes'] > 0:
+                        st.success(f"✅ Successfully checked in {res['successes']} resident(s)!")
+                    if res['errors']:
+                        st.error("⚠️ Some residents could not be checked in:")
+                        for err in res['errors']:
+                            st.write(f"- {err}")
+                            
+                st.info("✅ Check-in process complete. Take a new photo to continue.")
 
         # Results Table
         rows = []
@@ -397,7 +413,8 @@ def _draw_annotations(rgb_img, face_locations, matches):
         return None
 
 def _batch_checkin(matches, activity, selected_date, s1, s2, s3, s4):
-    checked_in, errors = 0, []
+    checked_in = 0
+    errors = []
     for match in matches:
         if not match: continue
         try:
@@ -405,10 +422,14 @@ def _batch_checkin(matches, activity, selected_date, s1, s2, s3, s4):
                 pid=match["id"], date=selected_date, activity=activity, 
                 s1=s1, s2=s2, s3=s3, s4=s4, checkin_method="face_recognition"
             )
-            if success: checked_in += 1
-            else: errors.append(f"{match['name']}: {message}")
+            if success: 
+                checked_in += 1
+            else: 
+                errors.append(f"{match['name']}: {message}")
         except Exception as e:
             errors.append(f"{match['name']}: {e}")
+            
+    return checked_in, errors
 
     if checked_in > 0: st.success(f"✅ Successfully checked in {checked_in} resident(s)!")
     if errors:

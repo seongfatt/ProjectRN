@@ -106,7 +106,7 @@ def _get_activity_config(activity_name):
     except Exception:
         return None
 
-def validate_checkin_time(activity_name, session_number=1):
+def validate_checkin_time(activity_name, session_number=1, checkin_date=None):
     if not DB_CONNECTED: return True, "OK"
     try:
         activity = _get_activity_config(activity_name)
@@ -123,12 +123,27 @@ def validate_checkin_time(activity_name, session_number=1):
         if not start_time or not end_time: return True, "OK"
 
         now = datetime.now(SGT)
-        start_dt = datetime.combine(now.date(), start_time).replace(tzinfo=SGT)
+        
+        # 🔥 FIX: If a check-in date is provided and it's not today, bypass time validation
+        if checkin_date:
+            target_date = checkin_date.date() if isinstance(checkin_date, datetime) else checkin_date
+            if isinstance(target_date, str):
+                try:
+                    target_date = datetime.strptime(target_date[:10], "%Y-%m-%d").date()
+                except Exception:
+                    target_date = now.date()
+            
+            if target_date != now.date():
+                return True, "OK" # Allow backdating/future dating without time limits
+
+        # 🔥 FIX: Corrected variable name from start_dt to start_datetime
+        start_datetime = datetime.combine(now.date(), start_time).replace(tzinfo=SGT)
         end_dt = datetime.combine(now.date(), end_time).replace(tzinfo=SGT)
         
-        if end_dt < start_dt: end_dt += timedelta(days=1)
+        if end_dt < start_datetime: 
+            end_dt += timedelta(days=1)
 
-        if now < start_dt:
+        if now < start_datetime:
             return False, f"Check-in for {session_label} opens at {start_time.strftime('%I:%M %p')}."
         elif now > end_dt:
             return False, f"Check-in for {session_label} closed at {end_time.strftime('%I:%M %p')}."

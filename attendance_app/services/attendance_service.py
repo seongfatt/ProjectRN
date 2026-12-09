@@ -37,7 +37,7 @@ class AttendanceService:
                 if not missing:
                     return False, f"ℹ️ **{resident['name']}** is already fully checked in for {activity} today.", resident
 
-                is_allowed, message = validate_checkin_time(activity, missing[0])
+                is_allowed, message = validate_checkin_time(activity, missing[0], formatted_date)
                 if not is_allowed: return False, message, resident
 
                 updates = {"timestamp": now_sgt().isoformat(), "checkin_method": checkin_method}
@@ -54,7 +54,7 @@ class AttendanceService:
                 return True, f"✅ Updated **{resident['name']}** with additional session(s)!", resident
 
             first_selected = next((i + 1 for i, f in enumerate(selected) if f), 1)
-            is_allowed, message = validate_checkin_time(activity, first_selected)
+            is_allowed, message = validate_checkin_time(activity, first_selected, formatted_date)
             if not is_allowed: return False, message, resident
 
             supabase.table('attendance').insert({
