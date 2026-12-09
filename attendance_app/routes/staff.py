@@ -261,6 +261,7 @@ def _render_face_checkin(selected_date, activity, s1, s2, s3, s4):
         st.session_state['face_results'] = None
         st.session_state['face_annotated_bytes'] = None
         st.session_state['face_checked_in'] = False
+        st.session_state['face_checkin_status'] = None
 
     if image_bytes and detect_clicked:
         with st.spinner("🔍 Analyzing photo and matching faces..."):
@@ -287,12 +288,12 @@ def _render_face_checkin(selected_date, activity, s1, s2, s3, s4):
         if annotated_bytes:
             st.image(annotated_bytes, caption="📸 Annotated Photo (Green = Recognized, Red = Unknown)", use_column_width=True)
 
-        # 🔥 Build an interactive DataFrame
+        # Build an interactive DataFrame
         data = []
         for match in results_state['matches']:
             if match:
                 data.append({
-                    "Select": True,  # Default to checked
+                    "Select": True,
                     "id": match["id"],
                     "status": "✅ Recognized",
                     "name": match["name"],
@@ -300,7 +301,7 @@ def _render_face_checkin(selected_date, activity, s1, s2, s3, s4):
                 })
             else:
                 data.append({
-                    "Select": False, # Unknown faces cannot be checked
+                    "Select": False,
                     "id": None,
                     "status": "❌ Unknown",
                     "name": "Not recognized",
@@ -308,8 +309,9 @@ def _render_face_checkin(selected_date, activity, s1, s2, s3, s4):
                 })
                 
         df = pd.DataFrame(data)
+        # 🔥 FIX: Force the ID column to remain a string so Pandas doesn't convert it to scientific notation
+        df["id"] = df["id"].astype(str)
         
-        # 🔥 Render the interactive table
         st.write("**Review the matches below.** Uncheck anyone who was incorrectly matched:")
         edited_df = st.data_editor(
             df,
@@ -330,18 +332,16 @@ def _render_face_checkin(selected_date, activity, s1, s2, s3, s4):
 
         if recognized_count > 0:
             if not already_done:
-                # Filter only the rows the user left checked
                 selected_rows = edited_df[edited_df["Select"] == True]
                 
                 if len(selected_rows) > 0:
                     if st.button(f"✅ Check In {len(selected_rows)} Selected Resident(s)", type="primary", use_container_width=True):
                         with st.spinner("Processing check-ins..."):
-                            matches_to_check = [{"id": row["id"], "name": row["name"]} for _, row in selected_rows.iterrows() if row["id"]]
-                            # Get the results back
+                            matches_to_check = [{"id": row["id"], "name": row["name"]} for _, row in selected_rows.iterrows() if row["id"] and row["id"] != "None"]
                             successes, errors = _batch_checkin(matches_to_check, activity, selected_date, s1, s2, s3, s4)
                             
                             # Save results to session state so they survive the rerun
-                            st.session_state['face_checkin_results'] = {
+                            st.session_state['face_checkin_status'] = {
                                 'successes': successes,
                                 'errors': errors
                             }
@@ -351,13 +351,13 @@ def _render_face_checkin(selected_date, activity, s1, s2, s3, s4):
                     st.warning("⚠️ You have unchecked all residents. No one will be checked in.")
             else:
                 # 🔥 Display the saved results after the rerun
-                if st.session_state.get('face_checkin_results'):
-                    res = st.session_state['face_checkin_results']
-                    if res['successes'] > 0:
-                        st.success(f"✅ Successfully checked in {res['successes']} resident(s)!")
-                    if res['errors']:
+                status = st.session_state.get('face_checkin_status')
+                if status:
+                    if status['successes'] > 0:
+                        st.success(f"✅ Successfully checked in {status['successes']} resident(s)!")
+                    if status['errors']:
                         st.error("⚠️ Some residents could not be checked in:")
-                        for err in res['errors']:
+                        for err in status['errors']:
                             st.write(f"- {err}")
                             
                 st.info("✅ Check-in process complete. Take a new photo to continue.")
