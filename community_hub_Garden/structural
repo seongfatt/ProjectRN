@@ -1,0 +1,39 @@
+community_hub_Garden/          # Rename your root folder for clarity
+│
+├── .streamlit/
+│   └── secrets.toml              # ⚠️ MUST match the Attendance app's Supabase URL/Key
+│
+├── pages/                        
+│   ├── __init__.py
+│   ├── chairman.py               
+│   ├── dashboard.py              # [VERIFY] Ensure no attendance charts are called
+│   ├── floorplan_designer.py     
+│   ├── floorplan_view.py         
+│   ├── garden.py                 # Core garden module
+│   ├── manage.py                 
+│   ├── meeting.py                
+│   ├── reports.py                # [VERIFY] Ensure no attendance reports are called
+│   ├── resident_qr.py            
+│   ├── residents.py              
+│   ├── sessions.py               # ⚠️ KEEP! This handles the shared login logic
+│   ├── settings.py               
+│   ├── volunteer.py              
+│   ├── volunteer_access.py       
+│   └── volunteer_portal.py       
+│
+├── services/                     
+│   ├── __init__.py
+│   ├── analytics_service.py      # [VERIFY] Ensure no attendance DB queries exist
+│   └── registration_service.py   
+│
+├── utils/                        
+│   ├── __init__.py
+│   ├── helpers.py                
+│   ├── qr_scanner.py             # Keep only if used for garden plots
+│   └── utils.py                  
+│
+├── app.py                        # ⚠️ [VERIFY] Remove deleted page imports/routing
+├── config.py                     # ⚠️ [VERIFY] Ensure Supabase client init is intact
+├── logo.png                      
+├── packages.txt                  # Cleaned of face-recognition system deps
+└── requirements.txt              # Cleaned of face-recognition python deps
