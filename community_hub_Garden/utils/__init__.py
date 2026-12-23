@@ -1,30 +1,20 @@
 # utils/__init__.py
-"""Utils module — exports all helper functions"""
+"""Utils module — exports helper functions for Rooftop Garden"""
 
-# Import everything from utils.py inside the same folder
+# Import garden and resident management functions from utils.py
 from .utils import (
-    mask_phone,
-    get_attendance_count,
-    check_and_convert_status,
-    generate_token,
-    verify_token,
-    load_participants,
-    load_plots,
-    get_plot,
-    update_plot,
-    get_user_plot,
-    get_user_plots,
-    get_occupied_count,
-    create_request,
-    get_pending_requests,
-    update_request_status,
-    clean_phone_number,
-    find_participant_by_phone,
-    find_participant_by_id,
-    log_action,
-    check_returning_guest,
-    sync_session_attendance_async,
-    validate_checkin_time
+    mask_phone,                    # PDPA compliance - mask phone numbers
+    load_participants,             # Load resident data
+    load_plots,                    # Load garden plot data
+    get_plot,                      # Get specific plot info
+    update_plot,                   # Update plot status
+    get_user_plot,                 # Get user's plot
+    get_user_plots,                # Get all user's plots
+    get_occupied_count,            # Count occupied plots
+    clean_phone_number,            # Clean phone input
+    find_participant_by_phone,     # Find resident by phone
+    find_participant_by_id,        # Find resident by ID
+    log_action,                    # Audit trail logging
 )
 
 # Also export refresh_data from config for convenience

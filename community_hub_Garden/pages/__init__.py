@@ -1,16 +1,11 @@
-# _pages/__init__.py
-"""Tab modules for Woodlands Zone 6 Community Hub"""
+# pages/__init__.py
+# This file makes the 'pages' directory a Python package.
+# We ONLY import the modules that are still part of the Garden app.
 
-from .checkin import show_checkin
-from .reports import show_reports
-from .manage import show_manage
+from .dashboard import show_dashboard
 from .garden import show_garden
 from .residents import show_residents
+from .reports import show_reports
+from .manage import show_manage
 from .meeting import show_meeting
-from .volunteer import show_volunteer
-from .volunteer_access import show_volunteer_access
-from .sessions import show_sessions
-from .chairman import show_chairman
-from .dashboard import show_dashboard
 from .settings import show_settings
-from .volunteer_portal import show_volunteer_portal
