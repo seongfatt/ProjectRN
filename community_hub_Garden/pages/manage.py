@@ -312,9 +312,9 @@ def show_manage(selected_date):
                                             st.session_state[f"edit_mode_{p['id']}"] = False
                                             st.rerun()
 
-            # ─── ✅ FACE ENROLLMENT ───
-            st.markdown("---")
-            show_face_enrollment()
+            # # ─── ✅ FACE ENROLLMENT ───
+            # st.markdown("---")
+            # show_face_enrollment()
 
         else:
             st.info("🔒 Participant management is restricted to System Admins.")

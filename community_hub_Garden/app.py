@@ -47,7 +47,7 @@ from config import (
     make_session_token, read_session_token,
 )
 
-# Import pages
+# Import ONLY Garden pages (NO attendance/checkin/sessions)
 from utils import mask_phone, load_participants, load_plots, refresh_data
 from pages.dashboard import show_dashboard
 from pages.garden import show_garden
@@ -132,7 +132,7 @@ if st.session_state.is_authenticated:
 
     st.divider()
     
-    # Navigation
+    # Navigation (Garden-only, NO attendance pages)
     nav_items = [
         {"id": "dashboard", "icon": "📊", "title": "Dashboard"},
         {"id": "garden", "icon": "🌱", "title": "Garden Map"},
@@ -156,7 +156,7 @@ if st.session_state.is_authenticated:
                 st.rerun()
     st.divider()
 
-    # Page routing
+    # Page routing (Garden-only)
     page = st.session_state.active_page
     selected_date = datetime.now(timezone(timedelta(hours=8))).date()
     
@@ -182,7 +182,7 @@ else:
         c1, c2 = st.columns([2, 1])
         with c1:
             pwd = st.text_input("Password", type="password", key="login_pwd")
-            st.caption("Welcome!")
+            st.caption("Checker: Garden Ops | Chairman: Oversight | Admin: Full Access")
         with c2:
             st.write(" "); st.write(" ")
             if st.button("Login", type="primary", use_container_width=True):
