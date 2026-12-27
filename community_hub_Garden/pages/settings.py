@@ -1,6 +1,6 @@
 import streamlit as st
 from datetime import datetime, timedelta
-from config import supabase, DB_CONNECTED, load_activities
+from config import supabase, DB_CONNECTED
 from utils import clean_phone_number
 
 # ─── HELPER FUNCTIONS FOR PERSISTENCE ─────────────────────
@@ -259,7 +259,7 @@ def show_settings():
     with col2:
         end_date = st.date_input("To Date", value=None, key="adv_end")
         
-    acts = load_activities()
+    # acts = load_activities()
     act_names = ["All Activities"] + [a['name'] for a in acts]
     selected_act = st.selectbox("Activity Filter", act_names, key="adv_act")
     

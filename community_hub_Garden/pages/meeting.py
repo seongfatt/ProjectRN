@@ -1,7 +1,7 @@
 import streamlit as st
 import pandas as pd
 from datetime import datetime, timedelta
-from config import supabase, DB_CONNECTED, PLOT_TYPES, TOTAL_PLOTS, TYPE_MAP, load_activities
+from config import supabase, DB_CONNECTED, PLOT_TYPES, TOTAL_PLOTS, TYPE_MAP
 from utils import get_occupied_count, load_plots
 
 
@@ -120,7 +120,7 @@ def show_meeting(selected_date):
 
     # ═══ SECTION 2 — ACTIVITY PARTICIPATION (S1-S4) ═══
     st.subheader("🥁 Activity Participation")
-    acts = load_activities()
+    # acts = load_activities()
     try:
         all_att = supabase.table('attendance').select("*").gte('date', str(start_date)).lte('date', str(end_date)).execute().data
     except Exception:
