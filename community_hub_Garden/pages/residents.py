@@ -1,8 +1,8 @@
 import streamlit as st
 import pandas as pd
 from datetime import datetime
-from config import supabase, DB_CONNECTED, load_activities, TYPE_MAP, PLOT_TYPES, APP_URL
-from utils import mask_phone, get_user_plot, load_plots, clean_phone_number, load_participants, refresh_data
+from config import supabase, DB_CONNECTED, TYPE_MAP, PLOT_TYPES, APP_URL
+from utils import mask_phone, clean_phone_number, find_participant_by_phone, log_action
 from collections import defaultdict
 import urllib.parse
 import base64
