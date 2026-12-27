@@ -260,7 +260,7 @@ def show_settings():
         end_date = st.date_input("To Date", value=None, key="adv_end")
         
     # acts = load_activities()
-    act_names = ["All Activities"] + [a['name'] for a in acts]
+    act_names = []
     selected_act = st.selectbox("Activity Filter", act_names, key="adv_act")
     
     # Participant Search (Only for Attendance)

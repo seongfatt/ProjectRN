@@ -6,8 +6,6 @@ def show_manage(selected_date):
     from datetime import datetime
     from config import supabase, DB_CONNECTED, refresh_data
     from utils import mask_phone, clean_phone_number, log_action, find_participant_by_id
-    from services import RegistrationService
-    # from pages.face_enrollment import show_face_enrollment
 
     # ─── HELPER: Get/Set System Settings ──────────────────────
     def get_setting(key, default=None):

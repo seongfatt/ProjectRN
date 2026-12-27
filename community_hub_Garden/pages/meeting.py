@@ -118,107 +118,107 @@ def show_meeting(selected_date):
         st.info("Garden request data unavailable")
     st.divider()
 
-    # ═══ SECTION 2 — ACTIVITY PARTICIPATION (S1-S4) ═══
-    st.subheader("🥁 Activity Participation")
-    # acts = load_activities()
-    try:
-        all_att = supabase.table('attendance').select("*").gte('date', str(start_date)).lte('date', str(end_date)).execute().data
-    except Exception:
-        all_att = []
+    # # ═══ SECTION 2 — ACTIVITY PARTICIPATION (S1-S4) ═══
+    # st.subheader("🥁 Activity Participation")
+    # # acts = load_activities()
+    # try:
+    #     all_att = supabase.table('attendance').select("*").gte('date', str(start_date)).lte('date', str(end_date)).execute().data
+    # except Exception:
+    #     all_att = []
 
-    total_records = 0; unique_p = 0
-    s1_total = 0; s2_total = 0; s3_total = 0; s4_total = 0
-    act_summary = []; parts = None; parts_df = None
-    new_c = 0; reg_c = 0; unsigned = 0
+    # total_records = 0; unique_p = 0
+    # s1_total = 0; s2_total = 0; s3_total = 0; s4_total = 0
+    # act_summary = []; parts = None; parts_df = None
+    # new_c = 0; reg_c = 0; unsigned = 0
 
-    if all_att:
-        att_df = pd.DataFrame(all_att)
-        att_df['date'] = pd.to_datetime(att_df['date'])
-        total_records = len(att_df)
-        unique_p = att_df['participant_id'].nunique()
-        s1_total = int(att_df['session_1'].sum())
-        s2_total = int(att_df['session_2'].sum())
-        s3_total = int(att_df['session_3'].sum()) if 'session_3' in att_df.columns else 0
-        s4_total = int(att_df['session_4'].sum()) if 'session_4' in att_df.columns else 0
-        both_sessions = int(((att_df['session_1'] == True) & (att_df['session_2'] == True)).sum())
+    # if all_att:
+    #     att_df = pd.DataFrame(all_att)
+    #     att_df['date'] = pd.to_datetime(att_df['date'])
+    #     total_records = len(att_df)
+    #     unique_p = att_df['participant_id'].nunique()
+    #     s1_total = int(att_df['session_1'].sum())
+    #     s2_total = int(att_df['session_2'].sum())
+    #     s3_total = int(att_df['session_3'].sum()) if 'session_3' in att_df.columns else 0
+    #     s4_total = int(att_df['session_4'].sum()) if 'session_4' in att_df.columns else 0
+    #     both_sessions = int(((att_df['session_1'] == True) & (att_df['session_2'] == True)).sum())
         
-        ac1, ac2, ac3, ac4, ac5, ac6, ac7 = st.columns(7)
-        ac1.metric("Total Records", total_records)
-        ac2.metric("Unique Residents", int(unique_p))
-        ac3.metric("Session 1", s1_total)
-        ac4.metric("Session 2", s2_total)
-        ac5.metric("Session 3", s3_total)
-        ac6.metric("Session 4", s4_total)
-        ac7.metric("Both (S1+S2)", both_sessions)
+    #     ac1, ac2, ac3, ac4, ac5, ac6, ac7 = st.columns(7)
+    #     ac1.metric("Total Records", total_records)
+    #     ac2.metric("Unique Residents", int(unique_p))
+    #     ac3.metric("Session 1", s1_total)
+    #     ac4.metric("Session 2", s2_total)
+    #     ac5.metric("Session 3", s3_total)
+    #     ac6.metric("Session 4", s4_total)
+    #     ac7.metric("Both (S1+S2)", both_sessions)
 
-        st.markdown("#### Participation by Activity")
-        act_summary = []
-        for act in acts:
-            act_name = act['name']
-            ad = att_df[att_df['source'] == act_name]
-            if not ad.empty:
-                act_summary.append({
-                    "Activity": act_name, "Records": len(ad),
-                    "Unique Residents": int(ad['participant_id'].nunique()),
-                    "Session 1": int(ad['session_1'].sum()),
-                    "Session 2": int(ad['session_2'].sum()),
-                    "Session 3": int(ad['session_3'].sum()) if 'session_3' in ad.columns else 0,
-                    "Session 4": int(ad['session_4'].sum()) if 'session_4' in ad.columns else 0,
-                    "Both": int(((ad['session_1'] == True) & (ad['session_2'] == True)).sum())
-                })
-        if act_summary:
-            act_sum_df = pd.DataFrame(act_summary)
-            st.dataframe(act_sum_df, use_container_width=True, hide_index=True)
-            chart_cols = [c for c in ["Session 1", "Session 2", "Session 3", "Session 4"] if c in act_sum_df.columns]
-            chart_df = act_sum_df.set_index("Activity")[chart_cols]
-            st.bar_chart(chart_df, use_container_width=True)
+    #     st.markdown("#### Participation by Activity")
+    #     act_summary = []
+    #     for act in acts:
+    #         act_name = act['name']
+    #         ad = att_df[att_df['source'] == act_name]
+    #         if not ad.empty:
+    #             act_summary.append({
+    #                 "Activity": act_name, "Records": len(ad),
+    #                 "Unique Residents": int(ad['participant_id'].nunique()),
+    #                 "Session 1": int(ad['session_1'].sum()),
+    #                 "Session 2": int(ad['session_2'].sum()),
+    #                 "Session 3": int(ad['session_3'].sum()) if 'session_3' in ad.columns else 0,
+    #                 "Session 4": int(ad['session_4'].sum()) if 'session_4' in ad.columns else 0,
+    #                 "Both": int(((ad['session_1'] == True) & (ad['session_2'] == True)).sum())
+    #             })
+    #     if act_summary:
+    #         act_sum_df = pd.DataFrame(act_summary)
+    #         st.dataframe(act_sum_df, use_container_width=True, hide_index=True)
+    #         chart_cols = [c for c in ["Session 1", "Session 2", "Session 3", "Session 4"] if c in act_sum_df.columns]
+    #         chart_df = act_sum_df.set_index("Activity")[chart_cols]
+    #         st.bar_chart(chart_df, use_container_width=True)
 
-        st.markdown("#### Daily Attendance Trend")
-        agg_dict = {'participant_id': 'nunique', 'session_1': 'sum', 'session_2': 'sum'}
-        if 'session_3' in att_df.columns: agg_dict['session_3'] = 'sum'
-        if 'session_4' in att_df.columns: agg_dict['session_4'] = 'sum'
-        daily = att_df.groupby(att_df['date'].dt.date).agg(agg_dict).reset_index()
-        daily.columns = ['Date', 'Unique Residents'] + [f"Session {i}" for i in range(1, len(daily.columns) - 1)]
-        daily = daily.set_index('Date')
-        st.line_chart(daily, use_container_width=True)
+    #     st.markdown("#### Daily Attendance Trend")
+    #     agg_dict = {'participant_id': 'nunique', 'session_1': 'sum', 'session_2': 'sum'}
+    #     if 'session_3' in att_df.columns: agg_dict['session_3'] = 'sum'
+    #     if 'session_4' in att_df.columns: agg_dict['session_4'] = 'sum'
+    #     daily = att_df.groupby(att_df['date'].dt.date).agg(agg_dict).reset_index()
+    #     daily.columns = ['Date', 'Unique Residents'] + [f"Session {i}" for i in range(1, len(daily.columns) - 1)]
+    #     daily = daily.set_index('Date')
+    #     st.line_chart(daily, use_container_width=True)
 
-        st.markdown("#### Resident Composition")
-        try:
-            parts = supabase.table('participants').select("*").execute().data
-            if parts:
-                parts_df = pd.DataFrame(parts)
-                new_c = int(parts_df['is_new'].sum())
-                reg_c = len(parts_df) - new_c
-                unsigned = int((~parts_df['indemnity'].fillna(False)).sum())
-                rc1, rc2, rc3 = st.columns(3)
-                rc1.metric("🆕 New", new_c)
-                rc2.metric("⭐ Regular", reg_c)
-                rc3.metric("🔴 Unsigned Indemnity", unsigned)
-        except Exception:
-            pass
-    else:
-        st.info("No attendance records for the selected period")
-    st.divider()
+    #     st.markdown("#### Resident Composition")
+    #     try:
+    #         parts = supabase.table('participants').select("*").execute().data
+    #         if parts:
+    #             parts_df = pd.DataFrame(parts)
+    #             new_c = int(parts_df['is_new'].sum())
+    #             reg_c = len(parts_df) - new_c
+    #             unsigned = int((~parts_df['indemnity'].fillna(False)).sum())
+    #             rc1, rc2, rc3 = st.columns(3)
+    #             rc1.metric("🆕 New", new_c)
+    #             rc2.metric("⭐ Regular", reg_c)
+    #             rc3.metric("🔴 Unsigned Indemnity", unsigned)
+    #     except Exception:
+    #         pass
+    # else:
+    #     st.info("No attendance records for the selected period")
+    # st.divider()
 
     # ═══ SECTION 3 — ACTIVE ACTIVITIES (Dynamic 1-4) ═══
-    st.subheader("📅 Active & Upcoming Activities")
-    if acts:
-        act_cols = st.columns(min(len(acts), 4))
-        for i, act in enumerate(acts):
-            with act_cols[i % 4]:
-                status = "🟢 Active" if act.get('active') else "⚪ Inactive"
-                sessions_html = ""
-                for s_idx in range(1, 5):
-                    lbl = act.get(f'session_{s_idx}_label', '')
-                    if lbl and lbl.strip():
-                        sessions_html += f"{lbl}<br/>"
-                if not sessions_html:
-                    sessions_html = "Session 1"
-                card_html = f'<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px; border-radius: 10px; margin-bottom: 10px;"><div style="font-size: 18px; font-weight: bold;">{act["name"]}</div><div style="font-size: 12px; margin-top: 5px; opacity: 0.9;">{sessions_html}</div><div style="font-size: 11px; margin-top: 8px; background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 4px; display: inline-block;">{status}</div></div>'
-                st.markdown(card_html, unsafe_allow_html=True)
-    else:
-        st.info("No activities configured")
-    st.divider()
+    # st.subheader("📅 Active & Upcoming Activities")
+    # if acts:
+    #     act_cols = st.columns(min(len(acts), 4))
+    #     for i, act in enumerate(acts):
+    #         with act_cols[i % 4]:
+    #             status = "🟢 Active" if act.get('active') else "⚪ Inactive"
+    #             sessions_html = ""
+    #             for s_idx in range(1, 5):
+    #                 lbl = act.get(f'session_{s_idx}_label', '')
+    #                 if lbl and lbl.strip():
+    #                     sessions_html += f"{lbl}<br/>"
+    #             if not sessions_html:
+    #                 sessions_html = "Session 1"
+    #             card_html = f'<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 15px; border-radius: 10px; margin-bottom: 10px;"><div style="font-size: 18px; font-weight: bold;">{act["name"]}</div><div style="font-size: 12px; margin-top: 5px; opacity: 0.9;">{sessions_html}</div><div style="font-size: 11px; margin-top: 8px; background: rgba(255,255,255,0.2); padding: 4px 8px; border-radius: 4px; display: inline-block;">{status}</div></div>'
+    #             st.markdown(card_html, unsafe_allow_html=True)
+    # else:
+    #     st.info("No activities configured")
+    # st.divider()
 
     # ═══ SECTION 4 — EXCEL EXPORT ═══
     st.subheader("📊 Export Monthly Meeting Report")
@@ -231,8 +231,8 @@ def show_meeting(selected_date):
                 f"monthly_meeting_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.xlsx",
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             )
-    if all_att:
-        csv = att_df.to_csv(index=False).encode('utf-8')
+    # if all_att:
+    #     csv = att_df.to_csv(index=False).encode('utf-8')
         st.download_button("📊 Download Raw Data (CSV)", csv, f"activity_data_{start_date.strftime('%Y%m%d')}_{end_date.strftime('%Y%m%d')}.csv", "text/csv")
 
 
