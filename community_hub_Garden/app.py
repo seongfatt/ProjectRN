@@ -1,18 +1,70 @@
-import streamlit as st
-import pandas as pd
-from datetime import datetime, timedelta, timezone
-import urllib.parse
-import config
+# import streamlit as st
+# import pandas as pd
+# from datetime import datetime, timedelta, timezone
+# import urllib.parse
+# import config
 
-# 1. Page config (MUST be the very first Streamlit command)
+# # 1. Page config (MUST be the very first Streamlit command)
+# st.set_page_config(
+#     page_title="Rooftop Garden Hub",
+#     page_icon="logo.png",
+#     layout="wide",
+#     initial_sidebar_state="expanded",
+# )
+
+# # 2. Hide sidebar with CSS (Optional, keep if you prefer top-nav)
+# st.markdown("""
+# <style>
+# [data-testid="stSidebar"] { display: none !important; }
+# [data-testid="stSidebarCollapseButton"] { display: none !important; }
+# [data-testid="collapsedControl"] { display: none !important; }
+# .st-emotion-cache-1y4p8pa { display: none !important; }
+# .st-emotion-cache-1l268km { display: none !important; }
+# .st-emotion-cache-1v0mbdj { max-width: 100% !important; padding-left: 1rem !important; padding-right: 1rem !important; }
+# </style>
+# """, unsafe_allow_html=True)
+
+# # 3. COLD-START / CONNECTION WARMUP GATE
+# if not config.DB_CONNECTED:
+#     st.markdown("""
+#     <div style="background:#fff3cd;border-left:5px solid #ffc107;padding:30px;margin:50px auto;max-width:600px;border-radius:10px;text-align:center;color:#1a1a1a;">
+#         <h2 style="color:#856404;margin-top:0;">⏳ System is Starting</h2>
+#         <p style="font-size:16px;"><strong>This page will reload automatically in a few seconds.</strong><br>Our server is waking up — please wait 30–60 seconds.</p>
+#         <div style="font-size:48px;margin:20px 0;">🌱</div>
+#     </div>
+#     """, unsafe_allow_html=True)
+#     from streamlit.components.v1 import html
+#     html("<script>setTimeout(function(){window.parent.location.reload();},6000);</script>", height=0)
+#     st.stop()
+
+# # 4. Connection is GOOD → now bind app-level names
+# from config import (
+#     CHAIRMAN_PASSWORD, supabase, DB_CONNECTED, MOBILE_CSS,
+#     ADMIN_PASSWORD, CHECKER_PASSWORD, APP_URL, load_activities,
+#     PLOT_TYPES, TOTAL_PLOTS, TYPE_MAP, refresh_data,
+#     make_session_token, read_session_token,
+# )
+import streamlit as st
+
+# 🚨 CRITICAL: st.set_page_config MUST be the very first Streamlit command.
+# It must come BEFORE importing config, because config.py uses st.secrets and st.cache_data.
 st.set_page_config(
     page_title="Rooftop Garden Hub",
-    page_icon="logo.png",
+    page_icon="🌱",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# 2. Hide sidebar with CSS (Optional, keep if you prefer top-nav)
+import os
+import pandas as pd
+from datetime import datetime, timedelta, timezone
+import urllib.parse
+import time
+
+# NOW it is safe to import config
+import config
+
+# Hide sidebar with CSS
 st.markdown("""
 <style>
 [data-testid="stSidebar"] { display: none !important; }
@@ -24,7 +76,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# 3. COLD-START / CONNECTION WARMUP GATE
+# COLD-START / CONNECTION WARMUP GATE
 if not config.DB_CONNECTED:
     st.markdown("""
     <div style="background:#fff3cd;border-left:5px solid #ffc107;padding:30px;margin:50px auto;max-width:600px;border-radius:10px;text-align:center;color:#1a1a1a;">
@@ -37,13 +89,15 @@ if not config.DB_CONNECTED:
     html("<script>setTimeout(function(){window.parent.location.reload();},6000);</script>", height=0)
     st.stop()
 
-# 4. Connection is GOOD → now bind app-level names
+# Connection is GOOD → now bind app-level names
 from config import (
     CHAIRMAN_PASSWORD, supabase, DB_CONNECTED, MOBILE_CSS,
     ADMIN_PASSWORD, CHECKER_PASSWORD, APP_URL, load_activities,
     PLOT_TYPES, TOTAL_PLOTS, TYPE_MAP, refresh_data,
     make_session_token, read_session_token,
 )
+
+# ... (Keep the rest of your app.py exactly as it was from here on down)
 
 # 5. Import ONLY Garden & Core Pages
 from utils import (
