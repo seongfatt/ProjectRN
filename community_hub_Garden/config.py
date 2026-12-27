@@ -1,5 +1,5 @@
 """
-config.py — FINAL CORRECTED VERSION
+config.py — GARDEN APP VERSION
 """
 import os
 import streamlit as st
@@ -11,14 +11,11 @@ logger = logging.getLogger("community_hub.config")
 if not logger.handlers:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
-# ========== READ SECRETS FROM MULTIPLE SOURCES ==========
+# ========== READ SECRETS ==========
 def get_secret(key, default=None):
-    # 1) Environment variables first (Render / local) — no st.secrets access at all
     env_value = os.environ.get(key)
     if env_value is not None:
         return env_value
-    # 2) Only then try st.secrets (Streamlit Cloud / HF Spaces), guarded so a
-    #    missing secrets.toml can NEVER surface as a red error box.
     try:
         if key in st.secrets:
             return st.secrets[key]
@@ -26,17 +23,14 @@ def get_secret(key, default=None):
         pass
     return default
 
-# ========== LOAD ALL SECRETS ==========
-# (Now get_secret is defined, so these calls will work perfectly)
+# ========== LOAD SECRETS ==========
 SUPABASE_URL = get_secret("SUPABASE_URL")
 SUPABASE_KEY = get_secret("SUPABASE_KEY")
-ADMIN_PASSWORD = get_secret("ADMIN_PASSWORD")
-CHECKER_PASSWORD = get_secret("CHECKER_PASSWORD")
-CHAIRMAN_PASSWORD = get_secret("CHAIRMAN_PASSWORD")
-APP_URL = get_secret("APP_URL", "https://woodlands-community-hub.onrender.com")
-
-# 🔥 NEW: Session secret for persistent login across refreshes
-SESSION_SECRET = get_secret("SESSION_SECRET", "woodlands-hub-dev-secret-change-me")
+ADMIN_PASSWORD = get_secret("ADMIN_PASSWORD", "admin123")
+CHECKER_PASSWORD = get_secret("CHECKER_PASSWORD", "checker123")
+CHAIRMAN_PASSWORD = get_secret("CHAIRMAN_PASSWORD", "chairman123")
+APP_URL = get_secret("APP_URL", "https://rooftop-garden-hub.onrender.com")
+SESSION_SECRET = get_secret("SESSION_SECRET", "garden-hub-secret-key-change-me")
 
 logger.info(f"Supabase config: URL={'present' if SUPABASE_URL else 'MISSING'} KEY={'present' if SUPABASE_KEY else 'MISSING'}")
 
@@ -49,7 +43,7 @@ if SUPABASE_URL and SUPABASE_KEY:
     try:
         supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
         DB_CONNECTED = True
-        logger.info("Supabase client created (connection will be verified on first query).")
+        logger.info("Supabase client created successfully.")
     except Exception as e:
         DB_ERROR_MSG = str(e)
         logger.error(f"Supabase client creation failed: {e}")
@@ -63,7 +57,7 @@ import hmac
 import hashlib
 import base64
 
-def make_session_token(role: str, ttl_hours: int = 12) -> str:
+def make_session_token(role: str, ttl_hours: int = 24) -> str:
     """Create a signed, expiring login token for the URL."""
     payload = f"{role}|{int(time.time()) + ttl_hours * 3600}"
     sig = hmac.new(SESSION_SECRET.encode(), payload.encode(), hashlib.sha256).hexdigest()[:32]
@@ -85,27 +79,14 @@ def read_session_token(token: str):
     except Exception:
         return None
 
-# ========== ENVIRONMENT HELPERS ==========
-def is_production():
-    """True when running on Render, Streamlit Cloud, HF Spaces, or ENVIRONMENT=production."""
-    return bool(
-        os.environ.get("RENDER")
-        or os.environ.get("STREAMLIT_SHARING")
-        or os.environ.get("STREAMLIT_CLOUD")
-        or os.environ.get("SPACE_ID")
-        or os.environ.get("ENVIRONMENT", "").lower() in ("production", "prod")
-    )
-
 # ========== TIMEZONE ==========
 SGT = timezone(timedelta(hours=8))
 
 def now_sgt():
-    """Return current datetime in Singapore Time (UTC+8)."""
     return datetime.now(SGT)
 
 # ========== CACHE MANAGEMENT ==========
 def refresh_data():
-    """Clear all cached data."""
     try:
         st.cache_data.clear()
     except Exception:
@@ -115,26 +96,7 @@ def refresh_data():
     except Exception:
         pass
 
-# ========== ACTIVITIES ==========
-DEFAULT_ACTIVITIES = [
-    {"id": 1, "name": "Cardio Drumming", "session_1_label": "Session 1 (7PM-8PM)", "session_2_label": "Session 2 (8PM-9PM)", "active": True},
-]
-
-@st.cache_data(ttl=300, show_spinner=False)
-def load_activities():
-    """Load active activities. Cached for 5 minutes; bust with refresh_data()."""
-    if not DB_CONNECTED or supabase is None:
-        return DEFAULT_ACTIVITIES
-    try:
-        r = supabase.table("activities").select("*").eq("active", True).order("id").execute()
-        return r.data if r.data else DEFAULT_ACTIVITIES
-    except Exception as e:
-        logger.warning(f"load_activities failed, using defaults: {e}")
-        return DEFAULT_ACTIVITIES
-
-# ============================================================
-# PLOT TYPES WITH BOX MATH (Cleaned: No trailing spaces)
-# ============================================================
+# ========== PLOT TYPES (FIXED: No trailing spaces!) ==========
 PLOT_TYPES = {
     "A": {"area": 3.0, "colour": "#2ca02c", "total": 16, "boxes": 12, "box_size_cm": 50},
     "B": {"area": 2.5, "colour": "#ff7f0e", "total": 24, "boxes": 10, "box_size_cm": 50},
@@ -143,7 +105,6 @@ PLOT_TYPES = {
 
 TOTAL_PLOTS = 76
 
-# Cleaned TYPE_MAP (No trailing spaces on "A", "B", "C")
 TYPE_MAP = {
     1: "B", 2: "B", 3: "C", 4: "C", 5: "A", 6: "B", 7: "A", 8: "C", 9: "C", 10: "B",
     11: "B", 12: "C", 13: "C", 14: "A", 15: "B", 16: "A", 17: "C", 18: "C", 19: "B", 20: "B",
@@ -187,6 +148,5 @@ MOBILE_CSS = """
     .streamlit-expanderHeader{font-size:13px!important; padding:10px!important;}
     .main > div{padding-left:0!important; padding-right:0!important;}
 }
-.pdpa-notice{background: #1a1a2e; border-left: 4px solid #ffc107; color: #ffffff; padding: 10px; border-radius: 4px; margin: 8px 0; font-size: 13px;}
 </style>
 """

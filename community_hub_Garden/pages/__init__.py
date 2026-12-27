@@ -1,7 +1,4 @@
 # pages/__init__.py
-# This file makes the 'pages' directory a Python package.
-# We ONLY import the modules that are still part of the Garden app.
-
 from .dashboard import show_dashboard
 from .garden import show_garden
 from .residents import show_residents

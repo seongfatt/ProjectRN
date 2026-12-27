@@ -5,7 +5,7 @@ from config import supabase, DB_CONNECTED
 from services import AnalyticsService
 
 def show_dashboard():
-    # ===== MODERN CSS (Kept identical for consistency) =====
+    # Modern CSS
     st.markdown("""
     <style>
         .metric-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 15px; padding: 20px; color: white; text-align: center; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3); transition: transform 0.3s ease; margin: 10px 0; min-height: 120px; display: flex; flex-direction: column; justify-content: center; }
@@ -26,7 +26,7 @@ def show_dashboard():
     </style>
     """, unsafe_allow_html=True)
 
-    # ===== GREETING BANNER =====
+    # Greeting Banner
     now = datetime.now(timezone(timedelta(hours=8)))
     hour = now.hour
     greeting = "🌅 Good Morning" if hour < 12 else ("☀️ Good Afternoon" if hour < 17 else "🌙 Good Evening")
@@ -49,7 +49,7 @@ def show_dashboard():
         st.error("Database not connected")
         return
 
-    # ===== FETCH GARDEN DATA ONLY =====
+    # Fetch Garden Data Only
     try:
         participants = supabase.table('participants').select("*").eq('active', True).execute().data
         garden_plots = supabase.table('garden_plots').select("*").execute().data
@@ -57,7 +57,7 @@ def show_dashboard():
         st.error(f"Error loading data: {e}")
         return
 
-    # ===== QUICK ACTION BUTTONS (Attendance Removed) =====
+    # Quick Action Buttons
     st.markdown("### ⚡ Quick Actions")
     q1, q2, q3, q4 = st.columns(4)
     with q1:
@@ -66,7 +66,7 @@ def show_dashboard():
             st.rerun()
     with q2:
         if st.button("👤 New Resident", use_container_width=True):
-            st.session_state.active_page = "manage" # Or residents.py
+            st.session_state.active_page = "manage"
             st.rerun()
     with q3:
         if st.button("📊 Garden Reports", use_container_width=True):
@@ -79,7 +79,7 @@ def show_dashboard():
 
     st.divider()
 
-    # ===== ROW 1: KEY GARDEN METRICS =====
+    # Key Garden Metrics
     st.subheader("📈 Garden Overview")
     total_residents = len(participants)
     total_plots = len(garden_plots)
@@ -100,7 +100,7 @@ def show_dashboard():
 
     st.divider()
 
-    # ===== ROW 2: SYSTEM STATUS =====
+    # System Status
     st.subheader("🔋 System Status")
     s1, s2, s3 = st.columns(3)
     with s1:
@@ -112,7 +112,7 @@ def show_dashboard():
 
     st.divider()
 
-    # ===== ROW 3: COMMUNITY MEMBERSHIP BREAKDOWN =====
+    # Community Membership Breakdown
     st.subheader("👥 Community Membership Breakdown")
     breakdown = AnalyticsService.get_member_breakdown(participants)
     
